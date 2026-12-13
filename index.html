@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Nominatif BLK Redelong</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef4f8;
+    margin: 0;
+    color: #243447;
+}
+header {
+    background: #075985;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+main {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 15px;
+}
+.panel {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+}
+h2 { color: #075985; }
+input, select {
+    padding: 11px;
+    margin: 5px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    box-sizing: border-box;
+}
+button {
+    padding: 10px 15px;
+    margin: 5px 3px;
+    border: none;
+    border-radius: 5px;
+    background: #0284c7;
+    color: white;
+    cursor: pointer;
+}
+.hapus { background: #dc2626; }
+.edit { background: #d97706; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+th { background: #e0f2fe; }
+.table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>UPTD BLK REDELONG</h1>
+<p>Sistem Data Nominatif Peserta Pelatihan</p>
+</header>
+
+<main>
+<div class="panel">
+<h2>Formulir Peserta</h2>
+
+<form id="form">
+<input id="nama" placeholder="Nama lengkap peserta" required>
+<input id="nik" placeholder="NIK peserta" required>
+<input id="tempat" placeholder="Tempat lahir">
+<input id="tanggal" type="date">
+
+<select id="jk" required>
+<option value="">Pilih jenis kelamin</option>
+<option>Laki-laki</option>
+<option>Perempuan</option>
+</select>
+
+<input id="program" placeholder="Program pelatihan" required>
+<input id="angkatan" placeholder="Angkatan">
+<input id="alamat" placeholder="Alamat">
+<input id="hp" type="tel" placeholder="Nomor HP peserta">
+
+<button type="submit" id="simpan">Tambah Peserta</button>
+<button type="reset" onclick="batalEdit()">Batal</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Daftar Peserta</h2>
+<p>Total peserta: <b id="jumlah">0</b></p>
+
+<input id="cari" placeholder="Cari nama atau program..." oninput="tampil()">
+
+<button onclick="unduh()">Unduh Data CSV</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Nama</th>
+<th>NIK</th>
+<th>Tempat Lahir</th>
+<th>Tanggal Lahir</th>
+<th>Jenis Kelamin</th>
+<th>Program</th>
+<th>Angkatan</th>
+<th>Alamat</th>
+<th>Nomor HP</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody id="daftar"></tbody>
+</table>
+</div>
+</div>
+</main>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJODGVQiWBmUpfRWT846lrUmxxDSfnj4emJNlM7Jf1DsVX1tP9PkalA2lQgk0LQBa3BQ/exec";
+
+const form = document.getElementById("form");
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const peserta = {
+        nama: document.getElementById("nama").value.trim(),
+        nik: document.getElementById("nik").value.trim(),
+        tempat: document.getElementById("tempat").value.trim(),
+        tanggal: document.getElementById("tanggal").value,
+        jk: document.getElementById("jk").value,
+        program: document.getElementById("program").value.trim(),
+        angkatan: document.getElementById("angkatan").value.trim(),
+        alamat: document.getElementById("alamat").value.trim(),
+        hp: document.getElementById("hp").value.trim()
+    };
+
+    const tombol = document.getElementById("simpan");
+    tombol.disabled = true;
+    tombol.textContent = "Mengirim...";
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(peserta)
+        });
+
+        alert("Permintaan pengiriman sudah dilakukan. Periksa Google Spreadsheet untuk memastikan data masuk.");
+
+        form.reset();
+
+    } catch (error) {
+        alert("Pengiriman gagal. Silakan coba lagi.");
+    } finally {
+        tombol.disabled = false;
+        tombol.textContent = "Tambah Peserta";
+    }
+});
+</script>
+</body>
+</html>
